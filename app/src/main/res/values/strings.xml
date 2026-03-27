@@ -2,4 +2,16 @@
     <string name="app_name">Colorindo</string>
     <string name="pick_a_color">Choose a color</string>
     <string name="change_text">Change text</string>
+    <string name="dialog_title_write_text">Write your text</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="dialog_title_choose_font">Choose a font</string>
+    <string name="dialog_title_choose_color">Choose a color</string>
+    <string name="reset">Reset</string>
+    <string name="edit_text">Edit text</string>
+    <string name="select_font">Select font</string>
+    <string name="switch_to_lowercase">Switch to lowercase</string>
+    <string name="switch_to_uppercase">Switch to uppercase</string>
+    <string name="change_background_color">Change background color</string>
+    <string name="change_text_color">Change text color</string>
 </resources>

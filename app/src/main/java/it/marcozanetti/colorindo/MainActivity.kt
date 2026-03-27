@@ -1,3 +1,4 @@
+
 package it.marcozanetti.colorindo
 
 import android.os.Bundle
@@ -54,6 +55,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -178,7 +180,7 @@ class MainActivity : ComponentActivity() {
                             IconButton(onClick = { showTextDialog = true }, modifier = Modifier.size(64.dp)) {
                                 Icon(
                                     imageVector = Icons.Filled.Edit,
-                                    contentDescription = "Edit Text",
+                                    contentDescription = stringResource(R.string.edit_text),
                                     modifier = Modifier.size(48.dp),
                                     tint = iconTint
                                 )
@@ -187,7 +189,7 @@ class MainActivity : ComponentActivity() {
                             IconButton(onClick = { showFontDialog = true }, modifier = Modifier.size(64.dp)) {
                                 Icon(
                                     imageVector = Icons.Filled.FontDownload,
-                                    contentDescription = "Select Font",
+                                    contentDescription = stringResource(R.string.select_font),
                                     modifier = Modifier.size(48.dp),
                                     tint = iconTint
                                 )
@@ -196,7 +198,7 @@ class MainActivity : ComponentActivity() {
                             IconButton(onClick = { viewModel.setIsUppercase(!isUppercase) }, modifier = Modifier.size(64.dp)) {
                                 Icon(
                                     imageVector = Icons.Filled.TextFields,
-                                    contentDescription = if (isUppercase) "Switch to lowercase" else "Switch to uppercase",
+                                    contentDescription = if (isUppercase) stringResource(R.string.switch_to_lowercase) else stringResource(R.string.switch_to_uppercase),
                                     modifier = Modifier.size(48.dp),
                                     tint = iconTint
                                 )
@@ -205,7 +207,7 @@ class MainActivity : ComponentActivity() {
                             IconButton(onClick = { viewModel.resetAll(context = context) }, modifier = Modifier.size(64.dp)) {
                                 Icon(
                                     imageVector = Icons.Filled.Restore,
-                                    contentDescription = "Reset",
+                                    contentDescription = stringResource(R.string.reset),
                                     modifier = Modifier.size(48.dp),
                                     tint = iconTint
                                 )
@@ -256,7 +258,7 @@ class MainActivity : ComponentActivity() {
                             IconButton(onClick = { showBackgroundColorDialog = true }, modifier = Modifier.size(64.dp)) {
                                 Icon(
                                     imageVector = Icons.Filled.Palette,
-                                    contentDescription = "Change Background Color",
+                                    contentDescription = stringResource(R.string.change_background_color),
                                     modifier = Modifier.size(48.dp),
                                     tint = iconTint
                                 )
@@ -265,7 +267,7 @@ class MainActivity : ComponentActivity() {
                             IconButton(onClick = { showTextColorDialog = true }, modifier = Modifier.size(64.dp)) {
                                 Icon(
                                     imageVector = Icons.Filled.FormatColorText,
-                                    contentDescription = "Change Text Color",
+                                    contentDescription = stringResource(R.string.change_text_color),
                                     modifier = Modifier.size(48.dp),
                                     tint = iconTint
                                 )
@@ -279,7 +281,7 @@ class MainActivity : ComponentActivity() {
                     val focusRequester = remember { FocusRequester() }
                     AlertDialog(
                         onDismissRequest = { showTextDialog = false },
-                        title = { Text("SCRIVI IL TUO TESTO") },
+                        title = { Text(stringResource(R.string.dialog_title_write_text)) },
                         text = {
                             LaunchedEffect(Unit) {
                                 focusRequester.requestFocus()
@@ -302,10 +304,10 @@ class MainActivity : ComponentActivity() {
                             TextButton(onClick = {
                                 viewModel.changeText(input.text)
                                 showTextDialog = false
-                            }) { Text("OK") }
+                            }) { Text(stringResource(R.string.ok)) }
                         },
                         dismissButton = {
-                            TextButton(onClick = { showTextDialog = false }) { Text("Annulla") }
+                            TextButton(onClick = { showTextDialog = false }) { Text(stringResource(R.string.cancel)) }
                         }
                     )
                 }
@@ -333,7 +335,7 @@ class MainActivity : ComponentActivity() {
                 if (showFontDialog) {
                     AlertDialog(
                         onDismissRequest = { showFontDialog = false },
-                        title = { Text("Scegli un font") },
+                        title = { Text(stringResource(R.string.dialog_title_choose_font)) },
                         text = {
                             Column(
                                 modifier = Modifier.verticalScroll(rememberScrollState())
@@ -368,7 +370,7 @@ class MainActivity : ComponentActivity() {
                         },
                         confirmButton = {},
                         dismissButton = {
-                            TextButton(onClick = { showFontDialog = false }) { Text("Annulla") }
+                            TextButton(onClick = { showFontDialog = false }) { Text(stringResource(R.string.cancel)) }
                         }
                     )
                 }
@@ -388,7 +390,7 @@ fun ColorPickerDialog(onColorSelected: (Int) -> Unit, onDismiss: () -> Unit) {
     var selectedColor by remember { mutableStateOf(Color.Red) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Scegli un colore") },
+        title = { Text(stringResource(R.string.dialog_title_choose_color)) },
         text = {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 HsvColorPicker(
@@ -421,10 +423,10 @@ fun ColorPickerDialog(onColorSelected: (Int) -> Unit, onDismiss: () -> Unit) {
             }
         },
         confirmButton = {
-            TextButton(onClick = { onColorSelected(selectedColor.toArgb()) }) { Text("OK") }
+            TextButton(onClick = { onColorSelected(selectedColor.toArgb()) }) { Text(stringResource(R.string.ok)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Annulla") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         }
     )
 }

@@ -2,4 +2,16 @@
     <string name="app_name">Colorindo</string>
     <string name="pick_a_color">Scegli un colore</string>
     <string name="change_text">Cambia il testo</string>
+    <string name="dialog_title_write_text">Scrivi il tuo testo</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Annulla</string>
+    <string name="dialog_title_choose_font">Scegli un font</string>
+    <string name="dialog_title_choose_color">Scegli un colore</string>
+    <string name="reset">Resetta</string>
+    <string name="edit_text">Modifica testo</string>
+    <string name="select_font">Seleziona font</string>
+    <string name="switch_to_lowercase">Passa a minuscolo</string>
+    <string name="switch_to_uppercase">Passa a maiuscolo</string>
+    <string name="change_background_color">Cambia colore sfondo</string>
+    <string name="change_text_color">Cambia colore testo</string>
 </resources>
