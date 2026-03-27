@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -62,6 +63,8 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.github.skydoves.colorpicker.compose.HsvColorPicker
+import com.github.skydoves.colorpicker.compose.rememberColorPickerController
 import it.marcozanetti.colorindo.ui.theme.ColorindoTheme
 import kotlin.random.Random
 
@@ -381,61 +384,45 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun ColorPickerDialog(onColorSelected: (Int) -> Unit, onDismiss: () -> Unit) {
-    // Expanded palette with more vibrant and varied colors
-    val colors = listOf(
-        Color.Red, Color.Green, Color.Blue, Color.Yellow, Color.Magenta, Color.Cyan, Color.Black, Color.White,
-        Color(0xFFFF9800), // Orange
-        Color(0xFF4CAF50), // Green
-        Color(0xFF2196F3), // Blue
-        Color(0xFFFFEB3B), // Yellow
-        Color(0xFF9C27B0), // Purple
-        Color(0xFFFF5722), // Deep Orange
-        Color(0xFF795548), // Brown
-        Color(0xFF607D8B), // Blue Grey
-        Color(0xFF00BCD4), // Cyan
-        Color(0xFF8BC34A), // Light Green
-        Color(0xFFFFC107), // Amber
-        Color(0xFF3F51B5), // Indigo
-        Color(0xFFE91E63), // Pink
-        Color(0xFFCDDC39), // Lime
-        Color(0xFF673AB7), // Deep Purple
-        Color(0xFF009688), // Teal
-        Color(0xFFBDBDBD), // Grey
-        Color(0xFFFFA726), // Light Orange
-        Color(0xFFA1887F), // Light Brown
-        Color(0xFFB39DDB), // Light Purple
-        Color(0xFF80CBC4), // Light Teal
-        Color(0xFFFFCDD2), // Light Red
-        Color(0xFFDCEDC8), // Light Green
-        Color(0xFFBBDEFB), // Light Blue
-        Color(0xFFFFF9C4), // Light Yellow
-        Color(0xFFD1C4E9), // Light Violet
-        Color(0xFFFFF8E1)  // Light Cream
-    )
+    val controller = rememberColorPickerController()
+    var selectedColor by remember { mutableStateOf(Color.Red) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Scegli un colore") },
         text = {
-            Column(Modifier.fillMaxWidth()) {
-                colors.chunked(6).forEach { rowColors ->
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceEvenly
-                    ) {
-                        rowColors.forEach { color ->
-                            Box(
-                                modifier = Modifier
-                                    .size(40.dp)
-                                    .background(color, RoundedCornerShape(20.dp))
-                                    .clickable { onColorSelected(color.toArgb()) }
-                            )
-                        }
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                HsvColorPicker(
+                    modifier = Modifier
+                        .size(260.dp)
+                        .padding(8.dp),
+                    controller = controller,
+                    onColorChanged = { colorEnvelope ->
+                        selectedColor = colorEnvelope.color
                     }
-                    Spacer(Modifier.height(8.dp))
-                }
+                )
+                Spacer(Modifier.height(16.dp))
+                // Anteprima visiva del colore selezionato
+                Box(
+                    modifier = Modifier
+                        .size(width = 80.dp, height = 40.dp)
+                        .background(selectedColor, RoundedCornerShape(6.dp))
+                        .border(1.dp, Color.Gray, RoundedCornerShape(6.dp))
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = "#%02X%02X%02X".format(
+                        (selectedColor.red * 255).toInt(),
+                        (selectedColor.green * 255).toInt(),
+                        (selectedColor.blue * 255).toInt()
+                    ),
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 18.sp
+                )
             }
         },
-        confirmButton = {},
+        confirmButton = {
+            TextButton(onClick = { onColorSelected(selectedColor.toArgb()) }) { Text("OK") }
+        },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text("Annulla") }
         }

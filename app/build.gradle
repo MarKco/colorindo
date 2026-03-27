@@ -56,4 +56,6 @@ dependencies {
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.7.0'
     implementation "androidx.lifecycle:lifecycle-viewmodel-ktx:2.10.0"
     implementation 'androidx.compose.material:material-icons-extended'
+    // Color picker Compose (Apache 2.0)
+    implementation 'com.github.skydoves:colorpicker-compose:1.0.0'
 }
