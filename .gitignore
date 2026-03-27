@@ -65,3 +65,6 @@ vendor
 
 #materiale per play store
 materiale_per_play_store/
+/app/debug/app-debug.aab
+/app/release/app-release.aab
+/.vscode/settings.json
