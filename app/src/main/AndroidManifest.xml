@@ -6,7 +6,7 @@
         android:icon="@mipmap/app_icon"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/Theme.AppCompat.Light.NoActionBar.FullScreen">
+        android:theme="@style/Theme.Colorindo">
     <activity
             android:name="it.marcozanetti.colorindo.MainActivity"
             android:exported="true">

@@ -1,61 +1,64 @@
 plugins {
-    id 'com.android.application'
-    id 'kotlin-android'
-    id 'org.jetbrains.kotlin.plugin.compose' version '2.1.20'
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.compose)
+    // AGP 9 has built-in Kotlin: no kotlin-android plugin needed
 }
 
 android {
-    compileSdk 36
+    namespace 'it.marcozanetti.colorindo'
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
 
     defaultConfig {
         applicationId "it.marcozanetti.colorindo"
         minSdk 24
-        targetSdk 36
-        versionCode 6
-        versionName "6.0"
+        targetSdk 37
+        versionCode 7
+        versionName "7.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    }
 
-        resConfigs "en", "it"
-
+    androidResources {
+        localeFilters += ["en", "it"]
     }
 
     buildTypes {
         release {
-            minifyEnabled false
+            minifyEnabled true
+            shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
     buildFeatures {
         compose true
     }
-    // composeOptions non più necessario con il nuovo plugin Compose
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = '1.8'
-    }
-    namespace 'it.marcozanetti.colorindo'
+}
+
+kotlin {
+    jvmToolchain(17)
 }
 
 dependencies {
-    implementation platform('androidx.compose:compose-bom:2026.03.01')
-    implementation 'androidx.compose.ui:ui'
-    implementation 'androidx.compose.ui:ui-text'
-    implementation 'androidx.compose.ui:ui-tooling-preview'
-    implementation 'androidx.compose.material3:material3'
-    implementation 'androidx.activity:activity-compose:1.13.0'
-    implementation 'androidx.lifecycle:lifecycle-viewmodel-compose:2.10.0'
-    implementation 'androidx.lifecycle:lifecycle-runtime-compose:2.10.0'
-    implementation 'androidx.core:core-ktx:1.18.0'
-    implementation 'androidx.appcompat:appcompat:1.7.1'
-    testImplementation 'junit:junit:4.13.2'
-    androidTestImplementation 'androidx.test.ext:junit:1.3.0'
-    androidTestImplementation 'androidx.test.espresso:espresso-core:3.7.0'
-    implementation "androidx.lifecycle:lifecycle-viewmodel-ktx:2.10.0"
-    implementation 'androidx.compose.material:material-icons-extended'
+    implementation platform(libs.compose.bom)
+    implementation libs.compose.ui
+    implementation libs.compose.ui.text
+    implementation libs.compose.ui.tooling.preview
+    implementation libs.compose.material3
+    implementation libs.compose.material.icons.extended
+    implementation libs.androidx.activity.compose
+    implementation libs.androidx.lifecycle.viewmodel.compose
+    implementation libs.androidx.lifecycle.runtime.compose
+    implementation libs.androidx.core.ktx
     // Color picker Compose (Apache 2.0)
-    implementation 'com.github.skydoves:colorpicker-compose:1.0.0'
+    implementation libs.skydoves.colorpicker
+
+    debugImplementation libs.compose.ui.tooling
+
+    testImplementation libs.junit
+    androidTestImplementation libs.androidx.test.junit
+    androidTestImplementation libs.androidx.test.espresso
 }

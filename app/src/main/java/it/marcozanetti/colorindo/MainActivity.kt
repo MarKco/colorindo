@@ -43,7 +43,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -65,9 +64,11 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.github.skydoves.colorpicker.compose.HsvColorPicker
 import com.github.skydoves.colorpicker.compose.rememberColorPickerController
 import it.marcozanetti.colorindo.ui.theme.ColorindoTheme
+import kotlin.math.pow
 import kotlin.random.Random
 
 class MainActivity : ComponentActivity() {
@@ -79,10 +80,10 @@ class MainActivity : ComponentActivity() {
         setContent {
             ColorindoTheme {
                 val context = LocalContext.current
-                val backgroundColor by viewModel.backgroundColor.collectAsState()
-                val textColor by viewModel.textColor.collectAsState()
-                val textToDisplay by viewModel.textToDisplay.collectAsState()
-                val isUppercase by viewModel.isUppercase.collectAsState()
+                val backgroundColor by viewModel.backgroundColor.collectAsStateWithLifecycle()
+                val textColor by viewModel.textColor.collectAsStateWithLifecycle()
+                val textToDisplay by viewModel.textToDisplay.collectAsStateWithLifecycle()
+                val isUppercase by viewModel.isUppercase.collectAsStateWithLifecycle()
 
                 var showTextDialog by remember { mutableStateOf(false) }
                 var showBackgroundColorDialog by remember { mutableStateOf(false) }
@@ -120,14 +121,14 @@ class MainActivity : ComponentActivity() {
                     "Indie Flower" to FontFamily(Font(R.font.indie_flower)),
                     "Raleway" to FontFamily(Font(R.font.raleway))
                 )
-                val selectedFontIndex by viewModel.selectedFontIndex.collectAsState()
+                val selectedFontIndex by viewModel.selectedFontIndex.collectAsStateWithLifecycle()
                 val selectedFontFamily = fontOptions[selectedFontIndex].second
 
                 // Contrast ratio calculation (WCAG)
                 fun contrastRatio(c1: Color, c2: Color): Double {
                     fun channel(v: Float): Double {
-                        val vNorm = v / 1.0f
-                        return if (vNorm <= 0.03928) vNorm / 12.92 else Math.pow(((vNorm + 0.055) / 1.055), 2.4)
+                        val vNorm = v.toDouble()
+                        return if (vNorm <= 0.03928) vNorm / 12.92 else ((vNorm + 0.055) / 1.055).pow(2.4)
                     }
 
                     val l1 = 0.2126 * channel(c1.red) + 0.7152 * channel(c1.green) + 0.0722 * channel(c1.blue)
@@ -168,7 +169,6 @@ class MainActivity : ComponentActivity() {
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center
                     ) {
-                        val context = LocalContext.current
 
                         Spacer(modifier = Modifier.height(8.dp))
                         Row(
