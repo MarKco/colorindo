@@ -14,4 +14,20 @@
     <string name="switch_to_uppercase">Passa a maiuscolo</string>
     <string name="change_background_color">Cambia colore sfondo</string>
     <string name="change_text_color">Cambia colore testo</string>
+    <string name="style">Stile</string>
+    <string name="dialog_title_style">Stile</string>
+    <string name="palette_harmony">Palette</string>
+    <string name="harmony_random">Casuale</string>
+    <string name="harmony_complementary">Complementare</string>
+    <string name="harmony_analogous">Analoga</string>
+    <string name="harmony_triadic">Triade</string>
+    <string name="effect_gradient">Sfondo sfumato</string>
+    <string name="effect_shadow">Ombra</string>
+    <string name="effect_outline">Contorno</string>
+    <string name="effect_tilt">Inclinazione</string>
+    <string name="share_image">Condividi immagine</string>
+    <string name="save_image">Salva immagine</string>
+    <string name="image_saved">Immagine salvata in Immagini/Colorindo</string>
+    <string name="image_save_failed">Impossibile salvare l\'immagine</string>
+    <string name="share_chooser_title">Condividi il tuo Colorindo</string>
 </resources>

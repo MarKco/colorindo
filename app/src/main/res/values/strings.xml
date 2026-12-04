@@ -14,4 +14,20 @@
     <string name="switch_to_uppercase">Switch to uppercase</string>
     <string name="change_background_color">Change background color</string>
     <string name="change_text_color">Change text color</string>
+    <string name="style">Style</string>
+    <string name="dialog_title_style">Style</string>
+    <string name="palette_harmony">Palette</string>
+    <string name="harmony_random">Random</string>
+    <string name="harmony_complementary">Complementary</string>
+    <string name="harmony_analogous">Analogous</string>
+    <string name="harmony_triadic">Triadic</string>
+    <string name="effect_gradient">Gradient background</string>
+    <string name="effect_shadow">Shadow</string>
+    <string name="effect_outline">Outline</string>
+    <string name="effect_tilt">Tilt</string>
+    <string name="share_image">Share image</string>
+    <string name="save_image">Save image</string>
+    <string name="image_saved">Image saved in Pictures/Colorindo</string>
+    <string name="image_save_failed">Could not save the image</string>
+    <string name="share_chooser_title">Share your Colorindo</string>
 </resources>

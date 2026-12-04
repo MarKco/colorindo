@@ -1,117 +1,70 @@
 package it.marcozanetti.colorindo
 
-import android.content.Context
-import android.content.Context.MODE_PRIVATE
-import android.content.SharedPreferences
-import android.graphics.Color
-import androidx.lifecycle.SavedStateHandle
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import it.marcozanetti.colorindo.data.SettingsRepository
+import it.marcozanetti.colorindo.model.ColorUtils
+import it.marcozanetti.colorindo.model.Harmony
+import it.marcozanetti.colorindo.model.UiState
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import java.util.Random
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
-class MainViewModel(
-    private val savedStateHandle: SavedStateHandle = SavedStateHandle()
-) : ViewModel() {
+class MainViewModel(application: Application) : AndroidViewModel(application) {
+    private val repository = SettingsRepository(application)
 
-  private val _textToDisplay = MutableStateFlow("COLORINDO")
-  val textToDisplay: StateFlow<String> = _textToDisplay.asStateFlow()
+    private val _state = MutableStateFlow<UiState?>(null)
 
-  private val _backgroundColor = MutableStateFlow(getRandomColor())
-  val backgroundColor: StateFlow<Int> = _backgroundColor.asStateFlow()
+    /** null until the saved state is loaded. */
+    val state: StateFlow<UiState?> = _state.asStateFlow()
 
-  private val _textColor = MutableStateFlow(getRandomColor())
-  val textColor: StateFlow<Int> = _textColor.asStateFlow()
+    init {
+        viewModelScope.launch {
+            _state.value = repository.load(UiState.random())
+            @OptIn(FlowPreview::class)
+            _state.filterNotNull().debounce(SAVE_DEBOUNCE_MS).collect { repository.save(it) }
+        }
+    }
 
-  private val FONT_INDEX_KEY = "font_index"
-  private val _selectedFontIndex = MutableStateFlow(savedStateHandle.get<Int>(FONT_INDEX_KEY) ?: 0)
-  val selectedFontIndex: StateFlow<Int> = _selectedFontIndex.asStateFlow()
+    /** Persists right now (called when the app goes to background). */
+    fun flush() {
+        _state.value?.let { s -> viewModelScope.launch { repository.save(s) } }
+    }
 
-  private val UPPERCASE_KEY = "is_uppercase"
-  private val _isUppercase = MutableStateFlow(savedStateHandle.get<Boolean>(UPPERCASE_KEY) ?: true)
-  val isUppercase: StateFlow<Boolean> = _isUppercase.asStateFlow()
+    private fun edit(block: UiState.() -> UiState) = _state.update { it?.block() }
 
-  fun changeText(text: String) {
-    _textToDisplay.value = text
-  }
+    fun changeText(text: String) = edit { copy(text = text) }
+    fun changeBackgroundColor(color: Int) = edit { copy(backgroundColor = color) }
+    fun changeTextColor(color: Int) = edit { copy(textColor = color) }
+    fun setSelectedFontIndex(index: Int) = edit { copy(fontIndex = index) }
+    fun setIsUppercase(value: Boolean) = edit { copy(isUppercase = value) }
+    fun setHarmony(value: Harmony) = edit { copy(harmony = value) }
+    fun setGradient(value: Boolean) = edit { copy(useGradient = value) }
+    fun setShadow(value: Boolean) = edit { copy(shadow = value) }
+    fun setOutline(value: Boolean) = edit { copy(outline = value) }
+    fun setTilt(value: Boolean) = edit { copy(tilt = value) }
 
-  fun changeBackgroundColor(color: Int) {
-    _backgroundColor.value = color
-  }
+    /** New background; with a harmony other than RANDOM the text color follows it. */
+    fun randomizeBackground() = edit {
+        val bg = ColorUtils.randomColor()
+        val next = copy(backgroundColor = bg)
+        if (harmony == Harmony.RANDOM) next else next.copy(textColor = harmonicText(next))
+    }
 
-  fun changeTextColor(color: Int) {
-    _textColor.value = color
-  }
+    fun randomizeTextColor() = edit { copy(textColor = harmonicText(this)) }
 
-  fun setBackgroundToRandomColor() {
-    _backgroundColor.value = getRandomColor()
-  }
+    private fun harmonicText(s: UiState) =
+        ColorUtils.harmonicColor(s.backgroundColor, s.harmony, against = s.backgrounds)
 
-  fun setTextColorToRandomColor() {
-    _textColor.value = getRandomColor()
-  }
+    fun resetAll() = _state.update { UiState.reset() }
 
-  fun setSelectedFontIndex(index: Int) {
-    _selectedFontIndex.value = index
-    savedStateHandle[FONT_INDEX_KEY] = index
-  }
-
-  fun setIsUppercase(value: Boolean) {
-    _isUppercase.value = value
-    savedStateHandle[UPPERCASE_KEY] = value
-  }
-
-  fun resetAll(context: Context? = null) {
-    _textToDisplay.value = getRandomFiveLetterWord()
-    setSelectedFontIndex(1) // Suez (assuming it's the 2th in your fontOptions list)
-    _backgroundColor.value = 0xFFBBDEFB.toInt() // Light blue
-    _textColor.value = 0xFFFFA000.toInt() // Dark yellow
-    setIsUppercase(true)
-    context?.let { storeValuesToSharedPrefs(it) }
-  }
-
-  private fun getRandomColor(): Int {
-    val rnd = Random()
-    return Color.argb(255, rnd.nextInt(256), rnd.nextInt(256), rnd.nextInt(256))
-  }
-
-  private fun getRandomFiveLetterWord(): String {
-    val fiveLetterWords = listOf(
-      "AMORE", "BELLE", "CANTO", "DOLCE", "ESTATE", "FIORE", "GIOIA", "HOTEL", "ITALIA", "LAGO",
-      "MARE", "NOTTE", "OCEANO", "PACE", "FESTA", "RADIO", "SOLE", "TERRA", "UNITA", "VITA",
-      "ZONA", "ALBA", "BOSCO", "CASA", "PIZZA", "FESTA", "GATTO", "ACQUA", "MUSICA", "NUVOLA",
-      "OPERA", "PIANO", "QUIETO", "ROMA", "SERRA", "TEMPO", "GIOIA", "VERDE", "FELICE", "RESPIRO"
-    )
-    return fiveLetterWords.random()
-  }
-
-  fun storeValuesToSharedPrefs(context: Context) {
-    val sharedPreferences: SharedPreferences = context.getSharedPreferences("ColorindoSharedPrefs", MODE_PRIVATE)
-    val myEdit = sharedPreferences.edit()
-
-    myEdit.putString("textToDisplay", textToDisplay.value)
-    myEdit.putInt("backgroundColor", backgroundColor.value)
-    myEdit.putInt("textColor", textColor.value)
-    myEdit.putInt("fontIndex", selectedFontIndex.value)
-    myEdit.putBoolean("isUppercase", isUppercase.value)
-
-    myEdit.apply()
-  }
-
-  fun retrieveValuesFromSharedPrefs(context: Context) {
-    val sharedPreferences: SharedPreferences = context.getSharedPreferences("ColorindoSharedPrefs", MODE_PRIVATE)
-    val textToDisplay = sharedPreferences.getString("textToDisplay", "COLORINDO") ?: "COLORINDO"
-    val backgroundColor = sharedPreferences.getInt("backgroundColor", getRandomColor())
-    val textColor = sharedPreferences.getInt("textColor", getRandomColor())
-    val fontIndex = sharedPreferences.getInt("fontIndex", 0)
-    val isUppercasePref = sharedPreferences.getBoolean("isUppercase", true)
-
-    _textToDisplay.value = textToDisplay
-    _backgroundColor.value = backgroundColor
-    _textColor.value = textColor
-    setSelectedFontIndex(fontIndex)
-    setIsUppercase(isUppercasePref)
-  }
+    private companion object {
+        const val SAVE_DEBOUNCE_MS = 200L
+    }
 }
-
