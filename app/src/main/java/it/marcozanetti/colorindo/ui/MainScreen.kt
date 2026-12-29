@@ -23,6 +23,10 @@ import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -88,6 +92,9 @@ fun MainScreen(state: UiState, viewModel: MainViewModel) {
     suspend fun capture() = layer.toImageBitmap().asAndroidBitmap()
     val savedMsg = stringResource(R.string.image_saved)
     val failedMsg = stringResource(R.string.image_save_failed)
+    val snackbar = remember { SnackbarHostState() }
+    val resetDoneMsg = stringResource(R.string.reset_done)
+    val undoLabel = stringResource(R.string.undo)
     val chooserTitle = stringResource(R.string.share_chooser_title)
 
     Box(Modifier.fillMaxSize()) {
@@ -110,7 +117,14 @@ fun MainScreen(state: UiState, viewModel: MainViewModel) {
                     if (state.isUppercase) R.string.switch_to_lowercase else R.string.switch_to_uppercase,
                     iconTint,
                 ) { viewModel.setIsUppercase(!state.isUppercase) }
-                ActionButton(Icons.Filled.Restore, R.string.reset, iconTint) { viewModel.resetAll() }
+                ActionButton(Icons.Filled.Restore, R.string.reset, iconTint) {
+                    val previous = viewModel.resetAll()
+                    scope.launch {
+                        snackbar.currentSnackbarData?.dismiss()
+                        val result = snackbar.showSnackbar(resetDoneMsg, undoLabel, duration = SnackbarDuration.Long)
+                        if (result == SnackbarResult.ActionPerformed && previous != null) viewModel.restore(previous)
+                    }
+                }
             }
             ButtonRow(Modifier.align(Alignment.BottomCenter)) {
                 ActionButton(Icons.Filled.Palette, R.string.change_background_color, iconTint) { dialog = Dialog.BACKGROUND }
@@ -132,6 +146,9 @@ fun MainScreen(state: UiState, viewModel: MainViewModel) {
                 }
             }
         }
+
+        // Above the lower row of buttons.
+        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).safeDrawingPadding().padding(bottom = 80.dp))
     }
 
     when (dialog) {

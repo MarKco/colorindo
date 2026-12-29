@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -50,11 +51,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun setOutline(value: Boolean) = edit { copy(outline = value) }
     fun setTilt(value: Boolean) = edit { copy(tilt = value) }
 
-    /** New background; with a harmony other than RANDOM the text color follows it. */
+    /** New background. With a harmony the text color follows it; with RANDOM it stays, and the text has to be readable on the new one. */
     fun randomizeBackground() = edit {
-        val bg = ColorUtils.randomColor()
-        val next = copy(backgroundColor = bg)
-        if (harmony == Harmony.RANDOM) next else next.copy(textColor = harmonicText(next))
+        val next = copy(backgroundColor = ColorUtils.randomColor())
+        if (harmony == Harmony.RANDOM) withReadableBackground() else next.copy(textColor = harmonicText(next))
     }
 
     fun randomizeTextColor() = edit { copy(textColor = harmonicText(this)) }
@@ -62,7 +62,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private fun harmonicText(s: UiState) =
         ColorUtils.harmonicColor(s.backgroundColor, s.harmony, against = s.backgrounds)
 
-    fun resetAll() = _state.update { UiState.reset() }
+    /** Starts over; gives back what was there, for [restore]. */
+    fun resetAll(): UiState? = _state.getAndUpdate { UiState.reset() }
+
+    fun restore(previous: UiState) {
+        _state.value = previous
+    }
 
     private companion object {
         const val SAVE_DEBOUNCE_MS = 200L

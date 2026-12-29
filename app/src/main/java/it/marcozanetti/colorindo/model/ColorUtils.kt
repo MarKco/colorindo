@@ -9,10 +9,24 @@ import kotlin.random.Random
 /** Pure-Kotlin color helpers on ARGB ints (no android.* so they are unit-testable on the JVM). */
 object ColorUtils {
     const val MIN_CONTRAST = 3.0
+    private const val MAX_TRIES = 200
     private const val BLACK = 0xFF000000.toInt()
     private const val WHITE = 0xFFFFFFFF.toInt()
 
     fun randomColor(rnd: Random = Random): Int = rgb(rnd.nextInt(256), rnd.nextInt(256), rnd.nextInt(256))
+
+    /**
+     * A random color with a contrast of at least [MIN_CONTRAST] against every color in [against]. Black or white, whichever
+     * reads better, if chance finds none.
+     */
+    private fun randomReadableColor(rnd: Random, against: List<Int>): Int {
+        fun worst(c: Int) = against.minOf { contrastRatio(c, it) }
+        repeat(MAX_TRIES) {
+            val color = randomColor(rnd)
+            if (worst(color) >= MIN_CONTRAST) return color
+        }
+        return listOf(BLACK, WHITE).maxBy { worst(it) }
+    }
 
     fun rgb(r: Int, g: Int, b: Int): Int = (0xFF shl 24) or (r shl 16) or (g shl 8) or b
 
@@ -77,7 +91,7 @@ object ColorUtils {
     }
 
     /**
-     * A color harmonic with [base] according to [harmony]. For anything but RANDOM the result keeps a
+     * A color harmonic with [base] according to [harmony] (any color, for RANDOM). The result keeps a
      * contrast of at least [MIN_CONTRAST] against every color in [against] when that is possible.
      */
     fun harmonicColor(
@@ -87,7 +101,7 @@ object ColorUtils {
         against: List<Int> = listOf(base),
     ): Int {
         val offset = when (harmony) {
-            Harmony.RANDOM -> return randomColor(rnd)
+            Harmony.RANDOM -> return randomReadableColor(rnd, against)
             Harmony.COMPLEMENTARY -> 180f
             Harmony.ANALOGOUS -> if (rnd.nextBoolean()) 30f else -30f
             Harmony.TRIADIC -> if (rnd.nextBoolean()) 120f else -120f

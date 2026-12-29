@@ -8,6 +8,8 @@
     <string name="dialog_title_choose_font">Choose a font</string>
     <string name="dialog_title_choose_color">Choose a color</string>
     <string name="reset">Reset</string>
+    <string name="reset_done">Design reset</string>
+    <string name="undo">Undo</string>
     <string name="edit_text">Edit text</string>
     <string name="select_font">Select font</string>
     <string name="switch_to_lowercase">Switch to lowercase</string>

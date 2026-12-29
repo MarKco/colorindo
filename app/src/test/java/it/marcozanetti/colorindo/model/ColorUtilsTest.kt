@@ -39,7 +39,7 @@ class ColorUtilsTest {
     @Test
     fun harmonicTextAlwaysReadable() {
         val rnd = Random(3)
-        for (harmony in listOf(Harmony.COMPLEMENTARY, Harmony.ANALOGOUS, Harmony.TRIADIC)) {
+        for (harmony in Harmony.entries) {
             repeat(500) {
                 val bg = ColorUtils.randomColor(rnd)
                 val text = ColorUtils.harmonicColor(bg, harmony, rnd)
@@ -48,6 +48,19 @@ class ColorUtilsTest {
                     ColorUtils.contrastRatio(bg, text) >= ColorUtils.MIN_CONTRAST,
                 )
             }
+        }
+    }
+
+    @Test
+    fun randomBackgroundKeepsTheTextReadable() {
+        val rnd = Random(5)
+        repeat(500) { i ->
+            val state = UiState(backgroundColor = black, textColor = ColorUtils.randomColor(rnd), useGradient = i % 2 == 0)
+            val next = state.withReadableBackground(rnd)
+            val best = next.backgrounds.minOf { ColorUtils.contrastRatio(next.textColor, it) }
+            // Where no color can do for both ends of a gradient, black or white is the best there is.
+            assertTrue("$next", best >= ColorUtils.MIN_CONTRAST || next.textColor == black || next.textColor == white)
+            if (!state.useGradient) assertTrue(best >= ColorUtils.MIN_CONTRAST)
         }
     }
 
